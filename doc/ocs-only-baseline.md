@@ -19,7 +19,7 @@ The inventory below is from Make-expanded variables for
 configured build inputs and registrations, not an inspection of built image
 contents. The normal and debug image compositions were resolved separately.
 
-## Normal image inputs
+## OCS-01 normal image inputs (before OCS-02)
 
 The resolved normal OCS Docker image list is identical for the installer, KVM,
 and raw recipes:
@@ -58,7 +58,7 @@ Resolved target composition:
 | KVM `sonic-ocs-kvm.img.gz` | 25 normal installed images above | `systemd-sonic-generator_1.0.0_amd64.deb`, `sonic-cli-filter_1.0.0_all.deb` | `sonic-platform-ocs-kvm-ocs-v_1.0_amd64.deb` | empty |
 | Raw `sonic-ocs-kvm.raw` | 25 normal installed images above | `systemd-sonic-generator_1.0.0_amd64.deb` | empty | empty |
 
-## Debug image inputs
+## OCS-01 debug image inputs (before OCS-02)
 
 The default baseline has `INSTALL_DEBUG_TOOLS` unset, so normal image inputs
 were selected. The resolved debug Docker list is:
@@ -303,6 +303,79 @@ The script captures two separate Make resolutions:
 `INSTALL_DEBUG_TOOLS` unset for normal inputs and
 `INSTALL_DEBUG_TOOLS=y` for debug inputs. It also records selected build
 configuration values and all six OCS target image composition categories.
+
+## OCS-02 image allowlist and package closure
+
+OCS image recipes now select an explicit platform-scoped allowlist instead of
+`SONIC_INSTALL_DOCKER_IMAGES`. The selected runtime containers are:
+
+```text
+docker-database.gz
+docker-eventd.gz
+docker-gnmi-sidecar.gz
+docker-gnmi-watchdog.gz
+docker-sonic-gnmi.gz
+docker-orchagent.gz
+docker-sonic-otel.gz
+docker-platform-monitor.gz
+docker-snmp.gz
+docker-sonic-mgmt-framework.gz
+docker-sysmgr.gz
+docker-syncd-ocs-kvm.gz
+```
+
+For installer and KVM images with `INSTALL_DEBUG_TOOLS=y`, the same twelve
+containers are selected with `-dbg.gz` suffixes. The raw image uses the normal
+twelve-container list with either debug setting, preserving its existing
+normal-only behavior. Installer and KVM share the same explicit `_INSTALLS`
+and `_LAZY_INSTALLS`; raw retains its documented smaller package install list.
+
+The allowlist retains the OCS `syncd`/SAI, database and SWSS/orchagent control
+path, platform monitor/HAL, event and system management, and the selected
+gNMI, SNMP, management-framework, and OpenTelemetry interfaces. The following
+thirteen images from the former global installed list are omitted:
+
+```text
+docker-bmp-watchdog.gz
+docker-sonic-bmp.gz
+docker-dash-ha.gz
+docker-fpm-frr.gz
+docker-hft.gz
+docker-lldp.gz
+docker-mux.gz
+docker-nat.gz
+docker-sonic-p4rt.gz
+docker-restapi-sidecar.gz
+docker-router-advertiser.gz
+docker-sflow.gz
+docker-teamd.gz
+```
+
+This is an image-level selection, not deletion of shared package or Docker
+recipes. The Make image target's Docker prerequisites now follow only the
+allowlisted containers. Their declared `_DEPENDS`, `_INSTALL_DEBS`,
+`_INSTALL_PYTHON_WHEELS`, and debug `_DBG_DEPENDS`, plus the common
+`SONIC_INSTALLER_IMAGE_DEBS` and per-image package dependency closure, remain
+the selected image's package/wheel inputs. Global `SONIC_MAKE_DEBS`,
+`SONIC_DPKG_DEBS`, and `SONIC_PYTHON_WHEELS` registrations are intentionally
+unchanged so other targets can continue using them; their presence in the
+global build registry does not make them dependencies of these OCS image
+targets.
+
+The shared platform-monitor recipe ordinarily adds
+`sonic-stormond-rs` and `sonic_stormond` for Ethernet storm-control
+monitoring. OCS filters those package and wheel dependencies from its
+platform-monitor container while retaining its other HAL daemons. This is a
+container dependency change only; the shared package and wheel build
+registrations remain available to other platforms.
+
+The baseline capture script now prints the OCS-scoped allowlists and each
+selected container's package/wheel prerequisite declarations alongside the
+global registration lists:
+
+```bash
+tools/ocs-baseline.sh target/ocs-baseline.txt
+```
 
 ## Baseline failure
 
