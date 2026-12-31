@@ -6,7 +6,6 @@ PLATFORM=${PLATFORM:-`sonic-cfggen -H -v DEVICE_METADATA.localhost.platform`}
 TOPOLOGY_SCRIPT_FILE="/usr/share/sonic/device/$PLATFORM/plugins/topology-init-script"
 TOPOLOGY_SCRIPT_CONFIG="/usr/share/sonic/device/$PLATFORM/plugins/topology-config.json"
 FACTORY_DEFAULT_HOOKS="/etc/config-setup/factory-default-hooks.d/"
-COMMAND_GENERATE_SCRIPT_BGP="/usr/share/sonic/device/$PLATFORM/plugins/bgp-init-script"
 COMMAND_GENERATE_SCRIPT_MGMT_INTF="/usr/share/sonic/device/$PLATFORM/plugins/mgmt-init-script"
 
 # run given script
@@ -33,12 +32,11 @@ run_hook() {
 }
 
 mkdir -p ${FACTORY_DEFAULT_HOOKS}
-chmod +x ${TOPOLOGY_SCRIPT_FILE} ${COMMAND_GENERATE_SCRIPT_BGP} ${COMMAND_GENERATE_SCRIPT_MGMT_INTF}
+chmod +x ${TOPOLOGY_SCRIPT_FILE} ${COMMAND_GENERATE_SCRIPT_MGMT_INTF}
 
 cp ${TOPOLOGY_SCRIPT_CONFIG} ${FACTORY_DEFAULT_HOOKS}
 cp ${TOPOLOGY_SCRIPT_FILE} ${FACTORY_DEFAULT_HOOKS}
 
-run_hook ${COMMAND_GENERATE_SCRIPT_BGP}
 run_hook ${COMMAND_GENERATE_SCRIPT_MGMT_INTF}
 
 echo "============= config-topology-init.sh end  ============="

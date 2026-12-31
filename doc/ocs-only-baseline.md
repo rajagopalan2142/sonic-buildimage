@@ -371,11 +371,41 @@ registrations remain available to other platforms.
 
 The baseline capture script now prints the OCS-scoped allowlists and each
 selected container's package/wheel prerequisite declarations alongside the
-global registration lists:
+global registration lists. It also prints `SONIC_PACKAGES_LOCAL` and the OCS
+service feature flags so the platform-specific package filtering and feature
+defaults can be checked:
 
 ```bash
 tools/ocs-baseline.sh target/ocs-baseline.txt
 ```
+
+## OCS-03 packet-service defaults
+
+The OCS target continues to use the twelve-container OCS allowlist documented
+above. In addition, `platform/ocs-kvm/ocs-image.mk` removes packet-service
+containers from `SONIC_PACKAGES_LOCAL` and sets their `INCLUDE_*` flags to `n`.
+This prevents installer generation from producing units for services outside
+the OCS allowlist without removing shared Docker/package recipes used by other
+platforms. The flags cover BMP, DHCP relay/server, LLDP, TeamD/STP, router
+advertisement, MUX/NAT, MACsec, sFlow, P4RT, HFT, DASH HA, and REST API; BGP
+is held down separately.
+
+The shared init-config template now honors the DHCP-relay flag while retaining
+its former default when other platforms do not set that flag. For OCS, the
+packet-oriented CRM, flex-counter, and BGP-global tables are omitted; BGP and
+PFC watchdog start defaults are disabled. The OCS topology startup still
+generates CONFIG_DB from its topology data and runs the management-interface
+hook; only the BGP config generation hook was removed. Management DHCP, SSH,
+serial console, logging, the OCS config loader, syncd, and platform-monitor/HAL
+are retained.
+
+Make-variable capture confirms all three target `_DOCKERS` lists resolve to
+the twelve OCS containers in both normal and debug selections, excluded
+service flags resolve to `n`, and normal/debug `SONIC_PACKAGES_LOCAL`
+resolutions exclude the packet-service image variants. The capture records
+that list for future build environments as well. This host cannot complete
+configure or boot an image (see the failures below), so runtime
+service/management behavior has not yet been revalidated after OCS-03.
 
 ## Baseline failure
 
