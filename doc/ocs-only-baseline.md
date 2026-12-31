@@ -407,6 +407,23 @@ that list for future build environments as well. This host cannot complete
 configure or boot an image (see the failures below), so runtime
 service/management behavior has not yet been revalidated after OCS-03.
 
+## OCS-04 CLI and schema surface
+
+The OCS CLI denylist now covers packet-switch commands for routing, DHCP
+relay/server, port channels, QoS, STP/TeamD, and the other disabled OCS
+features. `show interfaces` is retained rather than hiding the entire command
+group, and the management configuration commands `config interface` and
+`config hostname` remain available. Dotted `show`/`clear` IP route and BGP
+entries filter nested packet-routing commands without hiding sibling
+management-oriented commands.
+
+The OCS CONFIG_DB and STATE_DB YANG models remain packaged as
+`sonic-ocs.yang` and `sonic-ocs-states.yang`. Automated filter tests exercise
+blocked and retained command groups and verify those OCS models are registered
+for packaging. The `sonic-utilities` source submodule is uninitialized in this
+checkout, so actual component command registration cannot be tested here; no
+new OCS CLI commands or component-source changes were introduced.
+
 ## Baseline failure
 
 ### Configure attempt

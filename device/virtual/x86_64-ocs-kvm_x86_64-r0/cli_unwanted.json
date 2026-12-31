@@ -12,6 +12,7 @@
         "buffer_pool",
         "dhcp6relay_counters",
         "dhcp_relay",
+        "dhcp_server",
         "dhcprelay_helper",
         "dropcounters",
         "ecn",
@@ -20,7 +21,6 @@
         "flowcnt-route",
         "flowcnt-trap",
         "headroom-pool",
-        "interfaces",
         "kubernetes",
         "ldap",
         "ldap-server",
@@ -37,6 +37,7 @@
         "pfc",
         "pfcwd",
         "policer",
+        "portchannel",
         "priority-group",
         "queue",
         "radius",
@@ -49,6 +50,7 @@
         "switch-fast-linkup",
         "switch-hash",
         "switch-trimming",
+        "teamd",
         "syslog",
         "vlan",
         "vnet",
@@ -56,7 +58,11 @@
         "vrrp",
         "vrrp6",
         "vxlan",
-        "watermark"
+        "watermark",
+        "ip.bgp",
+        "ip.route",
+        "ipv6.bgp",
+        "ipv6.route"
     ],
     "config": [
         "acl",
@@ -69,6 +75,8 @@
         "cbf",
         "checkpoint",
         "dhcp6relay",
+        "dhcp_relay",
+        "dhcp_server",
         "dropcounters",
         "ecn",
         "fabric",
@@ -90,6 +98,7 @@
         "pfc",
         "pfcwd",
         "portchannel",
+        "p4rt",
         "qos",
         "radius",
         "rate",
@@ -102,12 +111,17 @@
         "switch-hash",
         "switch-trimming",
         "switchport",
+        "teamd",
         "syslog",
         "unique-ip",
         "vlan",
         "vrf",
+        "vrrp",
+        "vrrp6",
         "vxlan",
-        "watermark"
+        "watermark",
+        "bgp",
+        "route"
     ],
     "clear": [
         "arp",
@@ -131,6 +145,10 @@
         "rifcounters",
         "spanning-tree",
         "tunnelcounters",
-        "watermark"
+        "watermark",
+        "ip.bgp",
+        "ip.route",
+        "ipv6.bgp",
+        "ipv6.route"
     ]
 }

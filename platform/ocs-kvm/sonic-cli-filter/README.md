@@ -191,3 +191,18 @@ sudo dpkg -i sonic-cli-filter_1.0.0_all.deb
 # Uninstall (prerm removes symlinks automatically)
 sudo dpkg -r sonic-cli-filter
 ```
+
+## OCS surface checks
+
+The OCS denylist and retained interface/schema contract are covered by a
+standard-library test suite:
+
+```bash
+python3 -m unittest discover \
+  -s platform/ocs-kvm/sonic-cli-filter/tests -v
+```
+
+These checks validate filtering against representative command groups and
+confirm the OCS YANG models remain registered for packaging. They do not add
+OCS CLI commands or replace command-registration tests from the
+`sonic-utilities` component repository.
